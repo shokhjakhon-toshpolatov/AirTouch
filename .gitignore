@@ -1,0 +1,49 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# PyInstaller / build artifacts
+build/
+dist/
+*.spec.bak
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local Claude state
+.claude/
+
+# Backups & scratch
+OOP copy/
+OOP copy.zip
+*.bak
+
+# Generated diagrams (regenerate from sources)
+class_diagram.png
+sequence_diagram.png
+usecase_diagram.png
+uml.html
+uml_diagrams.html
+
+# Stray screenshots
+image copy.png
+image.png
+image_relabeled.png
