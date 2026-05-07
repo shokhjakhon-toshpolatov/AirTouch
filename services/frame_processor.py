@@ -110,13 +110,11 @@ class FrameProcessor:
                 cv2.LINE_AA,
             )
 
-        if self._config.debug_pose_detection:
-            label = self._engine.last_debug_pose
-            text = f"Pose: {label}" if label else "Pose: —"
+        if self._config.training_mode:
             cv2.putText(
-                frame, text, (12, h - 14),
+                frame, "TRAINING", (12, h - 14),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.6,
-                (80, 220, 255) if label else (160, 160, 160),
+                (60, 200, 255),
                 1, cv2.LINE_AA,
             )
 

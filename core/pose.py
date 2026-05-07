@@ -78,14 +78,10 @@ class HandFilter:
         self.max_hands = max_hands
 
     def filter(self, hands: list) -> list:
-        sized = [(self._size(h), h) for h in hands]
+        sized = [(PoseSignature._hand_scale(h), h) for h in hands]
         sized = [(s, h) for s, h in sized if s >= self.min_hand_size]
         sized.sort(key=lambda t: t[0], reverse=True)
         return [h for _, h in sized[:self.max_hands]]
-
-    @staticmethod
-    def _size(h: HandLandmarks) -> float:
-        return PoseSignature._hand_scale(h)
 
 
 class SkeletonRenderer:

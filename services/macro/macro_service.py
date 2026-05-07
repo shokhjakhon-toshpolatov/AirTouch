@@ -1,8 +1,8 @@
 from typing import Callable
 
 from core.config import GestureConfig
-from services.macro_optimizer import MacroOptimizer
-from services.macro_recorder import MacroRecorder
+from services.macro.macro_optimizer import MacroOptimizer
+from services.macro.macro_recorder import MacroRecorder
 
 
 class MacroService:

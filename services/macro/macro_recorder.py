@@ -18,8 +18,8 @@ from AppKit import (
 )
 from Foundation import NSObject
 
-from services.ax_recorder import AXRecorder
-from services.macro_events import KEY_ESCAPE
+from services.macro.ax_recorder import AXRecorder
+from services.macro.macro_events import KEY_ESCAPE
 
 _OWN_PID = os.getpid()
 

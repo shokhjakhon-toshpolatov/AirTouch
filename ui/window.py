@@ -408,8 +408,8 @@ class _WindowTarget(NSObject):
     def toggleVolume_(self, sender):
         self.owner.controller.set_gesture_enabled("volume_gesture", bool(sender.state()))
 
-    def toggleDebugPose_(self, sender):
-        self.owner.controller.set_gesture_enabled("debug_pose_detection", bool(sender.state()))
+    def toggleTrainingMode_(self, sender):
+        self.owner.controller.set_gesture_enabled("training_mode", bool(sender.state()))
 
     # actions
     def actionRecord_(self, sender):
@@ -570,6 +570,18 @@ class _WindowTarget(NSObject):
         stored = int(value) if meta["is_int"] else value
         meta["label"].setStringValue_(meta["fmt"].format(value))
         self.owner.controller.set_tuning(meta["field"], stored)
+
+    # reset
+    def resetPaneDefaults_(self, sender):
+        from core.config import GestureTuning
+        pane = self.owner._panes.get(self.owner._current_key)
+        if pane is None or not getattr(pane, "_sliders", []):
+            return
+        defaults = GestureTuning()
+        ctrl = self.owner.controller
+        for meta in pane._sliders:
+            ctrl.set_tuning(meta["field"], getattr(defaults, meta["field"]))
+        self.owner.sync()
 
     # presets
     def applyPreset_(self, sender):

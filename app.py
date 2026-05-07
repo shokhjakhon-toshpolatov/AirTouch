@@ -14,12 +14,12 @@ from core.config import GestureConfig
 from core.engine import GestureEngine
 from core.pose import SkeletonRenderer
 from services.executor import ActionExecutor
-from services.macro_player import MacroPlayer
+from services.macro.macro_player import MacroPlayer
 from services.config_controller import ConfigController
 from services.frame_processor import FrameProcessor
 from services.frontmost_tracker import FrontmostTracker
-from services.macro_recorder import MacroRecorder
-from services.macro_service import MacroService
+from services.macro.macro_recorder import MacroRecorder
+from services.macro.macro_service import MacroService
 from ui.controller import UIController
 
 FRAME_HZ = 30.0
@@ -50,7 +50,7 @@ class AirTouch:
     def __enter__(self):
         self._camera = CameraSource().__enter__()
         self._engine = GestureEngine(
-            executor=ActionExecutor(),
+            executor=ActionExecutor(self.config),
             macro_player=MacroPlayer(),
             config=self.config,
             on_replay_started=self._on_replay_started,

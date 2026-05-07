@@ -94,6 +94,13 @@ class BasePane(ABC):
         self.window.register_custom_field(btn, meta)
         return text_field, btn
 
+    def _make_reset_btn(self):
+        btn = NSButton.buttonWithTitle_target_action_(
+            "Reset to Default", self.window.target, "resetPaneDefaults:"
+        )
+        btn.setControlSize_(NSControlSizeSmall)
+        return btn
+
     def sync(self, cfg: GestureConfig):
         if self._switch is not None and self.switch_field is not None:
             on, off = NSControlStateValueOn, NSControlStateValueOff
@@ -135,20 +142,20 @@ class OverviewPane(BasePane):
         meta.setTranslatesAutoresizingMaskIntoConstraints_(False)
         meta.widthAnchor().constraintEqualToConstant_(PREVIEW_W).setActive_(True)
 
-        self._debug_switch = ui.switch(
-            self.controller.config.debug_pose_detection,
+        self._training_switch = ui.switch(
+            self.controller.config.training_mode,
             self.window.target,
-            "toggleDebugPose:",
+            "toggleTrainingMode:",
         )
-        debug_card = ui.card([
-            ui.row("Show detected action pose (debug)", self._debug_switch),
+        training_card = ui.card([
+            ui.row("Training Mode", self._training_switch),
         ])
-        debug_help = ui.help_text(
-            "Overlays the recognized action pose (Rock / OK / L-shape / Pinky+Ring) "
-            "on the preview, even if no action slot uses it. Useful for testing."
+        training_help = ui.help_text(
+            "Gestures are detected and shown as labels but no system actions are triggered. "
+            "Use this to practice gestures before going live."
         )
 
-        return ui.pane([t, desc, self.preview_view, meta, debug_card, debug_help])
+        return ui.pane([t, desc, self.preview_view, meta, training_card, training_help])
 
     def update_status(self, gesture, fps):
         self.gesture_label.setStringValue_(f"Gesture: {gesture}")
@@ -156,8 +163,8 @@ class OverviewPane(BasePane):
 
     def sync(self, cfg: GestureConfig):
         super().sync(cfg)
-        state = NSControlStateValueOn if cfg.debug_pose_detection else NSControlStateValueOff
-        self._debug_switch.setState_(state)
+        state = NSControlStateValueOn if cfg.training_mode else NSControlStateValueOff
+        self._training_switch.setState_(state)
 
     def update_image(self, frame):
         img = ui.bgr_to_nsimage(frame)
@@ -184,6 +191,7 @@ class ClickPane(BasePane):
         c = ui.card([
             ui.row("Enabled", self._switch),
             ui.row_slider("Tap window (ms)", slider, val_label),
+            ui.row("", self._make_reset_btn()),
         ])
         h = ui.help_text(
             "Maximum duration of the down-up tap. Shorter window = sharper tap "
@@ -207,6 +215,7 @@ class WindowMovePane(BasePane):
             ui.row("Enabled", self._switch),
             ui.row_slider("Fist hold (ms)", hold_slider, hold_label),
             ui.row_slider("Drag gain", gain_slider, gain_label),
+            ui.row("", self._make_reset_btn()),
         ])
         h = ui.help_text(
             "Hold time = how long the fist must be held before it grabs. "
@@ -238,6 +247,7 @@ class DockPane(BasePane):
             ui.row_slider("Safe margin X", mx_slider, mx_label),
             ui.row_slider("Safe margin Y", my_slider, my_label),
             ui.row_slider("Dead zone", dz_slider, dz_label),
+            ui.row("", self._make_reset_btn()),
         ])
         h = ui.help_text(
             "Smoothing: higher = more responsive / jitterier. Safe margin crops the tracking "
@@ -259,6 +269,7 @@ class QuitPane(BasePane):
         c = ui.card([
             ui.row("Enabled", self._switch),
             ui.row_slider("Hold time (ms)", hold_slider, hold_label),
+            ui.row("", self._make_reset_btn()),
         ])
         h = ui.help_text("Shorter hold = faster but riskier.")
         return ui.pane([t, desc, c, h])
@@ -282,6 +293,7 @@ class VolumePane(BasePane):
         c = ui.card([
             ui.row("Enabled", self._switch),
             ui.row_slider("Repeat delay (ms)", repeat_slider, repeat_label),
+            ui.row("", self._make_reset_btn()),
         ])
         h = ui.help_text(
             "Repeat delay: how often volume changes while the pose is held. "
@@ -751,6 +763,7 @@ class ScrollPane(BasePane):
             ui.row_slider("Lines per pump", clicks_slider, clicks_label),
             ui.row_custom_field("Custom value", custom_field, custom_btn),
             ui.row("Short-form video (1 line)", self._short_form_switch),
+            ui.row("", self._make_reset_btn()),
         ])
         h = ui.help_text(
             "How many scroll lines each pump fires. Higher = faster scrolling per "
@@ -780,6 +793,7 @@ class AppSwitcherPane(BasePane):
         c = ui.card([
             ui.row("Enabled", self._switch),
             ui.row_slider("Step distance", step_slider, step_label),
+            ui.row("", self._make_reset_btn()),
         ])
         h = ui.help_text(
             "Step distance = how far the wrist must travel to advance one app. "

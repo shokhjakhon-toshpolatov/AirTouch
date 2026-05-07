@@ -54,7 +54,7 @@ class GestureConfig:
     app_switcher: bool = True
     volume_gesture: bool = True
     short_form_scroll: bool = True
-    debug_pose_detection: bool = False  # HUD overlay shows recognized action pose even if no slot is bound
+    training_mode: bool = False
     tuning: GestureTuning = field(default_factory=GestureTuning)
     # User-defined actions. Each slot binds a name + a preset gesture id +
     # a recorded event sequence. Starts empty; user adds slots via the UI.

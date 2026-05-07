@@ -8,7 +8,7 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
 
-MODEL_PATH = str(Path(__file__).parent.parent / "hand_landmarker.task")
+MODEL_PATH = str(Path(__file__).parent.parent / "assets" / "hand_landmarker.task")
 
 
 class CameraSource:

@@ -2,7 +2,6 @@ import time
 from collections import deque
 from typing import TYPE_CHECKING
 
-from core.action_poses import match_pose
 from core.config import GestureConfig
 from core.gestures import (
     AppSwitcherGesture,
@@ -20,7 +19,7 @@ from core.pose import HandFilter, PoseSignature
 
 if TYPE_CHECKING:
     from services.executor import ActionExecutor
-    from services.macro_player import MacroPlayer
+    from services.macro.macro_player import MacroPlayer
 
 FINGER_HISTORY = 3
 _FINGER_NAMES = ("thumb", "index", "middle", "ring", "pinky")
@@ -111,13 +110,7 @@ class GestureEngine:
         # CustomPoseGesture now matches FingerState + landmark geometry
         # (see core.action_poses) instead of recorded landmark signatures.
         self.last_match = self._custom_pose.best_match_info(fingers, lm)
-        # Preset-pose detection is purely for the debug overlay; skip it
-        # when the overlay is off so we don't pay the cost every frame.
-        if self.config.debug_pose_detection:
-            detected = match_pose(fingers, lm)
-            self.last_debug_pose = detected.label if detected else None
-        else:
-            self.last_debug_pose = None
+        self.last_debug_pose = None
 
         quit_label = self._quit.detect(lm, fingers, now_ms)
         app_switcher_label = self._app_switcher.detect(lm, fingers, now_ms)

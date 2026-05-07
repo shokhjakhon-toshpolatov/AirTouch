@@ -14,27 +14,40 @@ pyautogui.PAUSE = 0
 class ActionExecutor:
     EDGE_MARGIN = 8
 
-    def __init__(self):
+    def __init__(self, config=None):
+        self._config = config
         self.screen_w, self.screen_h = pyautogui.size()
         self._short_form_detector = ShortFormDetector()
+
+    @property
+    def _act(self) -> bool:
+        return self._config is None or not self._config.training_mode
 
     def is_short_form_context(self) -> bool:
         return self._short_form_detector.is_short_form_context()
 
     def move_cursor_to_dock(self, nx: float):
+        if not self._act:
+            return
         nx = max(0.0, min(1.0, nx))
         x = int(self.EDGE_MARGIN + nx * (self.screen_w - 2 * self.EDGE_MARGIN))
         pyautogui.moveTo(x, self.screen_h - 1)
 
     def click(self):
+        if not self._act:
+            return
         pyautogui.click()
 
     def scroll(self, amount: float):
+        if not self._act:
+            return
         clicks = int(amount)
         if clicks != 0:
             pyautogui.scroll(clicks)
 
     def quit_front_app(self):
+        if not self._act:
+            return
         # Don't send Cmd+Q. Apps like Chrome / Slack intercept that
         # specific hotkey and require it to be held ("Warn Before
         # Quitting"), so the gesture appears to do nothing. Asking the
@@ -50,11 +63,15 @@ class ActionExecutor:
             pyautogui.hotkey('command', 'q')
 
     def switch_desktop_left(self):
+        if not self._act:
+            return
         # Requires "Use keyboard shortcuts to switch Spaces" enabled in
         # System Settings → Keyboard → Shortcuts → Mission Control.
         pyautogui.hotkey('ctrl', 'left')
 
     def switch_desktop_right(self):
+        if not self._act:
+            return
         pyautogui.hotkey('ctrl', 'right')
 
     # --- App switcher (Cmd+Tab) ---
@@ -62,16 +79,24 @@ class ActionExecutor:
     # Tab once so the switcher appears with the next app already selected.
 
     def app_switcher_open(self):
+        if not self._act:
+            return
         pyautogui.keyDown('command')
         pyautogui.press('tab')
 
     def app_switcher_next(self):
+        if not self._act:
+            return
         pyautogui.press('tab')
 
     def app_switcher_prev(self):
+        if not self._act:
+            return
         pyautogui.hotkey('shift', 'tab')
 
     def app_switcher_commit(self):
+        if not self._act:
+            return
         pyautogui.keyUp('command')
 
     def get_front_window_element(self):
@@ -102,11 +127,15 @@ class ActionExecutor:
         return (size.width, size.height)
 
     def set_window_position(self, window, x: float, y: float):
+        if not self._act:
+            return
         point = Quartz.CGPointMake(x, y)
         val = AX.AXValueCreate(AX.kAXValueCGPointType, point)
         AX.AXUIElementSetAttributeValue(window, 'AXPosition', val)
 
     def set_window_size(self, window, w: float, h: float):
+        if not self._act:
+            return
         size = Quartz.CGSizeMake(w, h)
         val = AX.AXValueCreate(AX.kAXValueCGSizeType, size)
         AX.AXUIElementSetAttributeValue(window, 'AXSize', val)
@@ -142,9 +171,13 @@ class ActionExecutor:
     _NX_KEYTYPE_SOUND_DOWN = 1
 
     def volume_up(self):
+        if not self._act:
+            return
         self._send_media_key(self._NX_KEYTYPE_SOUND_UP)
 
     def volume_down(self):
+        if not self._act:
+            return
         self._send_media_key(self._NX_KEYTYPE_SOUND_DOWN)
 
     @staticmethod
@@ -169,17 +202,14 @@ class ActionExecutor:
                     Quartz.CGEventPost(Quartz.kCGHIDEventTap, cg)
 
     def open_app(self, name: str):
-        if not name:
+        if not self._act or not name:
             return
         # `open` exits immediately after handing off to LaunchServices, so
         # subprocess.run waits ~ms and reaps the child — no zombie pile-up.
         subprocess.run(["open", "-a", name], check=False)
 
     def open_target(self, target: str, open_with: str = ""):
-        """Open a URL or file path. If `open_with` is given, route through
-        that specific app (e.g. open this URL in Firefox). Otherwise let
-        macOS pick the user's default handler for that scheme / file type."""
-        if not target:
+        if not self._act or not target:
             return
         if open_with:
             subprocess.run(["open", "-a", open_with, target], check=False)
@@ -187,15 +217,15 @@ class ActionExecutor:
             subprocess.run(["open", target], check=False)
 
     def open_link(self, url: str, open_with: str = ""):
-        """Open a URL in the default browser. Prepends https:// if no scheme
-        is present so bare URLs like 'youtube.com/shorts' work correctly."""
-        if not url:
+        if not self._act or not url:
             return
         if "://" not in url:
             url = "https://" + url
         self.open_target(url, open_with)
 
     def fire_hotkey(self, keys_str: str):
+        if not self._act:
+            return
         _ALIASES = {"cmd": "command", "opt": "option", "alt": "option",
                     "win": "command", "control": "ctrl"}
         parts = [_ALIASES.get(k.strip().lower(), k.strip().lower())
